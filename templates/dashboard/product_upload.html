@@ -1,0 +1,27 @@
+{% extends 'partials/base.html' %}
+{% block title %}
+  Upload Product Page
+{% endblock %}
+
+{% load crispy_forms_tags %}
+{% block content %}
+  <div class="container">
+    <div class="row mt-5">
+      <div class="col-md-6 offset-md-3">
+        <div class="border bg-white p-3">
+          <h3>Upload Product</h3>
+          <hr />
+          <div class="alert alert-info">
+            <h4>Upload CSV file here</h4>
+          </div>
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form|crispy }}
+            <button class="btn btn-info" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
