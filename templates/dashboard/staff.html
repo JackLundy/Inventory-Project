@@ -1,0 +1,49 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff{% endblock %}
+
+{% block content %}
+
+<div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-gray-200 bg-gray-50">
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Name</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Email</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Phone</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for worker in workers %}
+      <tr class="hover:bg-gray-50 transition-colors">
+        <td class="px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-medium text-xs">
+              {{ worker.username|first|upper }}
+            </div>
+            <span class="font-medium text-gray-900">{{ worker.username }}</span>
+          </div>
+        </td>
+        <td class="px-4 py-3 text-gray-500">{{ worker.email }}</td>
+        <td class="px-4 py-3 text-gray-500">{{ worker.profile.phone }}</td>
+        <td class="px-4 py-3">
+          <a href="{% url 'dashboard-staff-detail' worker.id %}"
+            class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+            View
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="px-4 py-8 text-center text-gray-400 text-sm">
+          No staff members found
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

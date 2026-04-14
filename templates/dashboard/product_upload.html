@@ -1,0 +1,45 @@
+{% extends 'partials/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload Products{% endblock %}
+{% block page_title %}Upload Products{% endblock %}
+
+{% block content %}
+<div class="max-w-md">
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+
+    <div class="px-6 py-4 border-b border-gray-200">
+      <p class="text-sm font-medium text-gray-900">Upload CSV File</p>
+    </div>
+
+    <div class="p-6">
+      <div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3 mb-6">
+        <p class="text-sm text-blue-700 font-medium">CSV file requirements</p>
+        <p class="text-xs text-blue-500 mt-1">File must include: Name, Category, Quantity columns.</p>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-4">
+            <label class="block text-xs text-gray-500 mb-1">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+
+        <div class="flex items-center gap-3 mt-6">
+          <a href="{% url 'dashboard-product' %}"
+            class="text-sm bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium px-4 py-2 rounded-lg border border-gray-200 transition-colors">
+            Cancel
+          </a>
+          <button type="submit"
+            class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+            Upload
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

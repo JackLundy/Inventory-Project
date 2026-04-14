@@ -1,0 +1,111 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Pre-Install Survey{% endblock %}
+{% block page_title %}Pre-Install Survey{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center gap-3 mb-6">
+  <a href="{% url 'dashboard-job-detail' job.id %}"
+    class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 transition-colors">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back to Job
+  </a>
+  <span class="text-gray-300">|</span>
+  <span class="text-sm text-gray-500">{{ job.customer_name }} — {{ job.address }}</span>
+  <span class="text-gray-300">|</span>
+  {% if survey.completed %}
+    <span class="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Completed</span>
+  {% else %}
+    <span class="text-xs bg-orange-50 text-orange-600 font-medium px-2.5 py-1 rounded-full">Pending</span>
+  {% endif %}
+</div>
+
+<form method="POST">
+  {% csrf_token %}
+
+  {% for section_key, items in sections.items %}
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-4">
+    <div class="px-5 py-3 border-b border-gray-200 bg-gray-50">
+      <p class="text-sm font-medium text-orange-500 uppercase tracking-wide">
+        {{ items.0.question.get_section_display }}
+      </p>
+    </div>
+    <div class="divide-y divide-gray-100">
+      {% for item in items %}
+      <div class="px-5 py-3 flex items-start gap-4">
+        <div class="flex-1">
+          <p class="text-sm text-gray-700">{{ item.question.question }}</p>
+          {% if item.question.answer_type == 'yes_no' %}
+            <div class="flex gap-4 mt-2">
+              <label class="flex items-center gap-1.5 text-sm cursor-pointer">
+                <input type="radio" name="answer_{{ item.question.id }}" value="yes"
+                  {% if item.answer and item.answer.answer == 'yes' %}checked{% endif %}
+                  class="accent-orange-500">
+                Yes
+              </label>
+              <label class="flex items-center gap-1.5 text-sm cursor-pointer">
+                <input type="radio" name="answer_{{ item.question.id }}" value="no"
+                  {% if item.answer and item.answer.answer == 'no' %}checked{% endif %}
+                  class="accent-orange-500">
+                No
+              </label>
+            </div>
+          {% elif item.question.answer_type == 'number' %}
+            <input type="number" name="answer_{{ item.question.id }}"
+              value="{{ item.answer.answer|default:'' }}"
+              class="mt-2 border border-gray-200 rounded-lg px-3 py-1.5 text-sm w-32 outline-none focus:border-orange-400">
+          {% else %}
+            <input type="text" name="answer_{{ item.question.id }}"
+              value="{{ item.answer.answer|default:'' }}"
+              class="mt-2 border border-gray-200 rounded-lg px-3 py-1.5 text-sm w-full outline-none focus:border-orange-400">
+          {% endif %}
+        </div>
+        <div class="w-48 shrink-0">
+          <input type="text" name="notes_{{ item.question.id }}"
+            value="{{ item.answer.notes|default:'' }}"
+            placeholder="Notes..."
+            class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm w-full outline-none focus:border-orange-400">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- General Notes & Sign Off -->
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-6">
+    <div class="px-5 py-3 border-b border-gray-200 bg-gray-50">
+      <p class="text-sm font-medium text-orange-500 uppercase tracking-wide">Sign Off</p>
+    </div>
+    <div class="p-5 space-y-4">
+      <div>
+        <label class="block text-xs text-gray-500 mb-1">General Notes</label>
+        <textarea name="general_notes" rows="3"
+          class="border border-gray-200 rounded-lg px-3 py-2 text-sm w-full outline-none focus:border-orange-400">{{ survey.general_notes|default:'' }}</textarea>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="checkbox" name="completed" id="completed"
+          {% if survey.completed %}checked{% endif %}
+          class="accent-orange-500">
+        <label for="completed" class="text-sm text-gray-700 cursor-pointer">Mark survey as completed</label>
+      </div>
+      {% if survey.surveyed_by %}
+      <p class="text-xs text-gray-400">Last saved by {{ survey.surveyed_by.username }} on {{ survey.updated_at|date:"d/m/Y H:i" }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Sticky save button -->
+  <div class="sticky bottom-4 flex justify-end">
+    <button type="submit" name="save_survey"
+      class="bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium py-3 px-8 rounded-xl shadow-lg transition-colors">
+      Save Survey
+    </button>
+  </div>
+
+</form>
+
+{% endblock %}

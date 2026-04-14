@@ -1,0 +1,194 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<style>
+  .filter-card { background:#f8f8f8; border-radius:8px; padding:20px; margin-bottom:20px; overflow: visible;}
+  .filter-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:12px; overflow: visible; }
+  .filter-group label.filter-label { font-size:13px; font-weight:bold; display:block; margin-bottom:5px; color:#333; }
+  .dropdown-wrap { position:relative; }
+  .dropdown-btn { width:90%; text-align:left; background:white; border:1px solid #333; border-radius:4px; padding:6px 10px; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; }
+  .dropdown-menu { display:none; position:absolute; top:calc(100% + 2px); left:0; right:0; background:white; border:1px solid #ccc; border-radius:4px; z-index:100; }
+  .dropdown-menu.open { display:block; }
+  .dropdown-menu label { display:flex; align-items:center; gap:8px; padding:6px 10px; font-size:13px; cursor:pointer; color:#333; }
+  .dropdown-menu label:hover { background:#f0f0f0; }
+</style>
+
+<h2>Reports</h2>
+
+<form method="GET">
+  <div class="filter-card">
+    <div class="filter-grid">
+
+      <div class="filter-group">
+        <label class="filter-label">Date from</label>
+        <input type="date" name="date_from" value="{{ date_from }}" style="width:90%;padding:6px;border:1px solid #333;border-radius:4px;">
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Date to</label>
+        <input type="date" name="date_to" value="{{ date_to }}" style="width:90%;padding:6px;border:1px solid #333;border-radius:4px;">
+      </div>
+
+      {% if request.user.is_superuser %}
+      <div class="filter-group">
+        <label class="filter-label">Employees</label>
+        <div class="dropdown-wrap">
+          <button type="button" class="dropdown-btn" onclick="toggleDropdown('emp-menu')">
+            <span id="emp-label">All employees</span><span>▼</span>
+          </button>
+          <div class="dropdown-menu" id="emp-menu">
+            {% for emp in employees %}
+            <label>
+              <input type="checkbox" name="employee" value="{{ emp.username }}"
+                {% if emp.username in selected_employees %}checked{% endif %}
+                onchange="updateLabel('emp')">
+              {{ emp.get_full_name|default:emp.username }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="filter-group">
+        <label class="filter-label">Locations</label>
+        <div class="dropdown-wrap">
+          <button type="button" class="dropdown-btn" onclick="toggleDropdown('loc-menu')">
+            <span id="loc-label">All locations</span><span>▼</span>
+          </button>
+          <div class="dropdown-menu" id="loc-menu">
+            {% for loc in locations %}
+            <label>
+              <input type="checkbox" name="location" value="{{ loc.id }}"
+                {% if loc.id|stringformat:"s" in selected_locations %}checked{% endif %}
+                onchange="updateLabel('loc')">
+              {{ loc.name }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">Work types</label>
+        <div class="dropdown-wrap">
+          <button type="button" class="dropdown-btn" onclick="toggleDropdown('wt-menu')">
+            <span id="wt-label">All work types</span><span>▼</span>
+          </button>
+          <div class="dropdown-menu" id="wt-menu">
+            {% for wt in work_types %}
+            <label>
+              <input type="checkbox" name="work_type" value="{{ wt.id }}"
+                {% if wt.id|stringformat:"s" in selected_work_types %}checked{% endif %}
+                onchange="updateLabel('wt')">
+              {{ wt.name }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button type="submit" style="background:#417690;color:white;padding:8px 20px;border:none;border-radius:4px;cursor:pointer;">Filter</button>
+      <a href="/admin/myapp/report/export/?{{ request.GET.urlencode }}" style="background:#28a745;color:white;padding:8px 20px;border-radius:4px;text-decoration:none;">Export to Excel</a>
+      <a href="?" style="background:#6c757d;color:white;padding:8px 20px;border-radius:4px;text-decoration:none;">Clear</a>
+    </div>
+  </div>
+</form>
+
+<div style="display:flex;gap:15px;margin-bottom:20px;">
+  <div style="background:#417690;color:white;padding:15px 25px;border-radius:8px;text-align:center;">
+    <div>Total Entries</div><div style="font-size:28px;font-weight:bold;">{{ total_entries }}</div>
+  </div>
+  <div style="background:#28a745;color:white;padding:15px 25px;border-radius:8px;text-align:center;">
+    <div>Total Hours</div><div style="font-size:28px;font-weight:bold;">{{ total_hours }}</div>
+  </div>
+</div>
+
+<table style="width:100%;border-collapse:collapse;font-size:14px;">
+  <thead>
+    <tr style="background:#417690;color:white;">
+      <th style="padding:10px;text-align:left;">Employee</th>
+      <th style="padding:10px;text-align:left;">Date</th>
+      <th style="padding:10px;text-align:left;">Start</th>
+      <th style="padding:10px;text-align:left;">End</th>
+      <th style="padding:10px;text-align:left;">Hours</th>
+      <th style="padding:10px;text-align:left;">Location / Work Hours</th>
+      <th style="padding:10px;text-align:left;">Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px;">{{ entry.employee.get_full_name|default:entry.employee.username }}</td>
+      <td style="padding:8px;">{{ entry.date }}</td>
+      <td style="padding:8px;">{{ entry.start_time|default:"—" }}</td>
+      <td style="padding:8px;">{{ entry.end_time|default:"—" }}</td>
+      <td style="padding:8px;">{{ entry.hours_worked }}</td>
+      <td style="padding:8px;">
+        {% for block in entry.location_blocks.all %}
+          <div style="margin-bottom:6px;padding:6px 10px;background:#f0f7f2;border:1px solid #b8d4bf;border-radius:4px;">
+            <strong style="color:#1a472a;">
+              {% if block.job %}
+                {{ block.job.customer_name }} — {{ block.job.address }}
+              {% elif block.location %}
+                {{ block.location.name }}
+              {% else %}
+                No location
+              {% endif %}
+            </strong>
+            {% for wh in block.work_hours.all %}
+              <div style="padding-left:10px;font-size:13px;color:#555;">{{ wh.work_type.name }}: {{ wh.hours }}h</div>
+            {% empty %}
+              <div style="padding-left:10px;font-size:13px;color:#999;">No work hours logged</div>
+            {% endfor %}
+          </div>
+        {% empty %}
+          —
+        {% endfor %}
+      </td>
+      <td style="padding:8px;">{{ entry.notes|default:"—" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="7" style="padding:20px;text-align:center;color:#888;">No entries found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+function toggleDropdown(id) {
+  document.querySelectorAll('.dropdown-menu').forEach(m => { if (m.id !== id) m.classList.remove('open'); });
+  document.getElementById(id).classList.toggle('open');
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown-wrap')) document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+});
+const maps = {
+  emp: { menu:'emp-menu', label:'emp-label', all:'All employees' },
+  loc: { menu:'loc-menu', label:'loc-label', all:'All locations' },
+  wt:  { menu:'wt-menu',  label:'wt-label',  all:'All work types' }
+};
+function updateLabel(key) {
+  const { menu, label, all } = maps[key];
+  const checked = document.querySelectorAll(`#${menu} input:checked`);
+  document.getElementById(label).textContent = checked.length === 0 ? all : checked.length === 1 ? checked[0].parentElement.textContent.trim() : `${checked.length} selected`;
+}
+// Restore labels on page load
+['emp','loc','wt'].forEach(k => updateLabel(k));
+</script>
+{% endblock %}
+
+
+
+<!--
+<th style="padding:10px;text-align:left;">Subsistence</th>
+<td style="padding:8px;">
+  {% if entry.subsistence_filled %}
+    <span style="color:#28a745;font-weight:600;">✓ Yes</span>
+  {% elif entry.subsistence_filled == False %}
+    <span style="color:#dc3545;font-weight:600;">✗ No</span>
+  {% else %}
+    —
+  {% endif %}
+</td>
+-->

@@ -1,0 +1,72 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Staff Detail{% endblock %}
+{% block page_title %}Staff Detail{% endblock %}
+
+{% block content %}
+
+<div class="max-w-2xl">
+
+  <!-- Back button -->
+  <a href="{% url 'dashboard-staff' %}"
+    class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 mb-4 transition-colors">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back to Staff
+  </a>
+
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-gray-200">
+      <p class="text-sm font-medium text-gray-900">Profile Information</p>
+    </div>
+
+    <!-- Body -->
+    <div class="flex gap-6 p-6">
+
+      <!-- Info -->
+      <div class="flex-1">
+        <div class="space-y-4">
+
+          <div class="flex flex-col">
+            <span class="text-xs text-gray-500 mb-0.5">Name</span>
+            <span class="text-sm font-medium text-gray-900">{{ workers.username }}</span>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs text-gray-500 mb-0.5">Email</span>
+            <span class="text-sm text-gray-900">{{ workers.email }}</span>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs text-gray-500 mb-0.5">Phone</span>
+            <span class="text-sm text-gray-900">{{ workers.profile.phone|default:"Not set" }}</span>
+          </div>
+
+          <div class="flex flex-col">
+            <span class="text-xs text-gray-500 mb-0.5">Address</span>
+            <span class="text-sm text-gray-900">{{ workers.profile.address|default:"Not set" }}</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Profile image -->
+      <div class="shrink-0">
+        {% if workers.profile.image %}
+          <img src="{{ workers.profile.image.url }}" alt="Profile"
+            class="w-24 h-24 rounded-xl object-cover border border-gray-200" />
+        {% else %}
+          <div class="w-24 h-24 rounded-xl bg-indigo-100 flex items-center justify-center">
+            <span class="text-3xl font-medium text-indigo-600">{{ workers.username|first|upper }}</span>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

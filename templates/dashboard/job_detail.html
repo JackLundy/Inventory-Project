@@ -1,0 +1,1102 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Job Detail{% endblock %}
+{% block page_title %}Job Detail{% endblock %}
+
+{% block content %}
+
+<!-- ── Top: Job Info ── -->
+<div class="flex items-center gap-3 mb-6">
+  <a href="{% url 'dashboard-jobs' %}"
+    class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 transition-colors">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+    </svg>
+    Back to Jobs
+  </a>
+  <span class="text-gray-300">|</span>
+  {% if job.status == 'in_progress' %}
+    <span class="text-xs bg-orange-50 text-orange-600 font-medium px-2.5 py-1 rounded-full">In Progress</span>
+  {% elif job.status == 'completed' %}
+    <span class="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Completed</span>
+  {% endif %}
+  <span class="text-sm text-gray-500">Work Order #{{ job.work_order_number|default:"—" }}</span>
+</div>
+
+<!-- ── Job Info Cards ── -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-3">Customer Info</p>
+    <div class="space-y-2">
+      <div>
+        <p class="text-xs text-gray-400">Name</p>
+        <p class="text-sm font-medium text-gray-900">{{ job.customer_name }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Address</p>
+        <p class="text-sm text-gray-900">{{ job.address }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Eircode</p>
+        <p class="text-sm text-gray-900">{{ job.eircode|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Phone</p>
+        <p class="text-sm text-gray-900">{{ job.phone|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Email</p>
+        <p class="text-sm text-gray-900">{{ job.email|default:"—" }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-3">Property Info</p>
+    <div class="space-y-2">
+      <div>
+        <p class="text-xs text-gray-400">House Type</p>
+        <p class="text-sm text-gray-900">{{ job.house_type|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">House Style</p>
+        <p class="text-sm text-gray-900">{{ job.house_style|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Wall Finish</p>
+        <p class="text-sm text-gray-900">{{ job.wall_finish|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Quote #</p>
+        <p class="text-sm text-gray-900">{{ job.quote_number|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Date</p>
+        <p class="text-sm text-gray-900">{{ job.date }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-3">Hours & Notes</p>
+    <div class="space-y-2">
+      <div>
+        <p class="text-xs text-gray-400">Deposit Received</p>
+        <p class="text-sm text-gray-900">{{ job.deposit_received|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Estimated Hours</p>
+        <p class="text-sm text-gray-900">{{ job.man_hours_estimated|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Hours Worked</p>
+        <p class="text-sm text-gray-900">{{ job.man_hours_worked|default:"—" }}</p>
+      </div>
+      <div>
+        <p class="text-xs text-gray-400">Notes</p>
+        <p class="text-sm text-gray-900">{{ job.notes|default:"—" }}</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+
+  <!-- ── Work To Be Carried Out ── -->
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+    <p class="text-sm font-medium text-gray-900">Work To Be Carried Out</p>
+    
+    <div class="flex items-center gap-2">
+      <a href="{% url 'dashboard-job-survey' job.id %}"
+        class="inline-flex items-center gap-1.5 text-xs bg-orange-50 hover:bg-orange-100 text-orange-600 font-medium px-4 py-1.5 rounded-lg transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        {% if survey.completed %}View Survey{% else %}Pre-Install Survey{% endif %}
+      </a>
+      <button onclick="document.getElementById('add-item-form').classList.toggle('hidden')"
+        class="inline-flex items-center gap-1.5 text-xs bg-orange-50 hover:bg-orange-100 text-orange-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+        + Add Item
+      </button>
+    </div>
+
+  </div>
+
+    <!-- Add Item Form -->
+    <div id="add-item-form" class="hidden px-5 py-4 border-b border-gray-100 bg-gray-50">
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_item">
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div class="col-span-2">
+            <label class="block text-xs text-gray-500 mb-1">Description</label>
+            <input type="text" name="description" placeholder="e.g. Cellulose Insulation" required>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Quantity (m²)</label>
+            <input type="number" name="quantity" step="0.01" placeholder="0">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Size (mm)</label>
+            <input type="number" name="size" step="0.01" placeholder="0">
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs text-gray-500 mb-1">Notes</label>
+            <input type="text" name="notes" placeholder="Optional notes">
+          </div>
+        </div>
+        <button type="submit"
+          class="text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+          Add
+        </button>
+      </form>
+    </div>
+
+    <!-- Work Items Table -->
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-200 bg-gray-50">
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Description</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Qty (m²)</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Size (mm)</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Notes</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for item in job_items %}
+        <tr class="hover:bg-gray-50">
+          <td class="px-4 py-3 font-medium text-gray-900">{{ item.description }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ item.quantity|default:"—" }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ item.size|default:"—" }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ item.notes|default:"—" }}</td>
+          <td class="px-4 py-3">
+            <form method="POST">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_item">
+              <input type="hidden" name="item_id" value="{{ item.id }}">
+              <button type="submit" class="text-xs text-red-500 hover:text-red-700">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="px-4 py-6 text-center text-gray-400 text-sm">
+            No work items yet — click Add Item to get started
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+
+  <!-- ── Materials Calculation ── -->
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+      <div>
+        <p class="text-sm font-medium text-gray-900">Materials Calculation</p>
+        <p class="text-xs text-gray-400 mt-0.5">
+          Status:
+          {% if calculation.status == 'draft' %}
+            <span class="text-orange-500">Draft</span>
+          {% elif calculation.status == 'finalised' %}
+            <span class="text-green-500">Finalised</span>
+          {% elif calculation.status == 'ordered' %}
+            <span class="text-blue-500">Ordered</span>
+          {% endif %}
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <!-- Add this next to the + Add Job Type button -->
+        <form method="POST" action="{% url 'dashboard-job-generate-materials' job.id %}">
+          {% csrf_token %}
+          <button type="submit"
+            class="text-xs bg-orange-50 hover:bg-orange-100 text-orange-600 font-medium px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+            Auto Generate
+          </button>
+        </form>
+        <button onclick="document.getElementById('add-jobtype-form').classList.toggle('hidden')"
+          class="text-xs bg-orange-50 hover:bg-orange-100 text-orange-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+          + Add Job Type
+        </button>
+        {% if calculation.status == 'draft' %}
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="finalise">
+          <button type="submit"
+            class="text-xs bg-green-50 hover:bg-green-100 text-green-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+            Finalise
+          </button>
+        </form>
+        {% endif %}
+
+        {% if calculation.status == 'finalised' or calculation.status == 'ordered' %}
+        <button onclick="printMaterials()"
+            class="text-xs bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium px-3 py-1.5 rounded-lg border border-gray-200 transition-colors flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            Print
+        </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Add Job Type Form -->
+    <div id="add-jobtype-form" class="hidden px-5 py-4 border-b border-gray-100 bg-gray-50">
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_job_type">
+        <div class="grid grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Job Type</label>
+            <select name="job_type">
+              {% for jt in job_types %}
+                <option value="{{ jt.id }}">{{ jt.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500 mb-1">Quantity ({{ jt.get_measurement_unit_display }})</label>
+            <input type="number" name="quantity" step="0.01" placeholder="e.g. 75" required>
+          </div>
+        </div>
+        <button type="submit"
+          class="text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+          Calculate
+        </button>
+      </form>
+    </div>
+
+    <!-- Calculation Jobs -->
+    {% if calc_jobs %}
+    <div class="px-5 py-3 border-b border-gray-100">
+      <p class="text-xs font-medium text-gray-500 mb-2">Job Types Added</p>
+      <div class="space-y-2">
+        {% for cj in calc_jobs %}
+        <div class="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2">
+          <div>
+            <p class="text-xs font-medium text-gray-900">{{ cj.job_type.name }}</p>
+            <p class="text-xs text-gray-400">{{ cj.measurement_quantity }} {{ cj.job_type.get_measurement_unit_display }}</p>
+          </div>
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="remove_calc_job">
+            <input type="hidden" name="calc_job_id" value="{{ cj.id }}">
+            <button type="submit" class="text-xs text-red-500 hover:text-red-700">Remove</button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Materials Table -->
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-gray-200 bg-gray-50">
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Product</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Qty Needed</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">In Stock</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Unit Price</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Total Price</th>
+          <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Notes</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        {% for row in calc_items_with_totals %}
+
+        {# ── READ ROW ── #}
+        <tr class="hover:bg-gray-50 group read-row" id="read-{{ row.item.id }}">
+          <td class="px-4 py-3 font-medium text-gray-900">{{ row.item.product.name }}</td>
+          <td class="px-4 py-3">
+            <span class="{% if row.item.product.quantity < row.item.calculated_quantity %}text-red-500 font-medium{% else %}text-gray-900{% endif %}">
+              {{ row.item.calculated_quantity }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-gray-400">{{ row.item.product.quantity }}</td>
+          <td class="px-4 py-3 text-gray-500">
+            {% if row.item.product.price %}€{{ row.item.product.price }}{% else %}—{% endif %}
+          </td>
+          <td class="px-4 py-3 text-gray-700 font-medium">
+            {% if row.line_total %}€{{ row.line_total }}{% else %}—{% endif %}
+          </td>
+          <td class="px-4 py-3 text-gray-400">{{ row.item.notes|default:"—" }}</td>
+          <td class="px-4 py-3 text-right">
+            {% if calculation.status == 'draft' %}
+            <div class="inline-flex gap-1">
+              <button onclick="enableEdit('{{ row.item.id }}')"
+                style="background-color: #3b82f6;"
+                class="inline-flex items-center gap-1 text-xs text-white px-2 py-1 rounded transition-all hover:opacity-90">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                </svg>
+                Edit
+              </button>
+              <form method="POST" action="{% url 'calculation-item-delete' row.item.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="job_id" value="{{ job.id }}">
+                <button type="submit"
+                  style="background-color: #ef4444;"
+                  class="inline-flex items-center gap-1 text-xs text-white px-2 py-1 rounded transition-all hover:opacity-90"
+                  onclick="return confirm('Remove this item?')">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                  </svg>
+                  Delete
+                </button>
+              </form>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+
+        {# ── EDIT ROW ── #}
+        <tr class="bg-blue-50 hidden edit-row" id="edit-{{ row.item.id }}">
+          <td class="px-4 py-3" colspan="7">
+            <form method="POST" action="{% url 'calculation-item-update' row.item.id %}"
+                  class="flex flex-wrap items-end gap-3">
+              {% csrf_token %}
+              <input type="hidden" name="job_id" value="{{ job.id }}">
+
+              <div class="flex flex-col gap-1">
+                <span class="text-xs text-gray-400">Product</span>
+                <span class="text-sm font-medium text-gray-700">{{ row.item.product.name }}</span>
+              </div>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-gray-400">Qty Needed</span>
+                <input type="number" name="calculated_quantity" step="0.001"
+                      value="{{ row.item.calculated_quantity }}"
+                      class="w-24 border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="text-xs text-gray-400">Unit Price (€)</span>
+                <input type="number" name="unit_price" step="0.01"
+                      value="{{ row.item.product.price|default:'' }}"
+                      class="w-28 border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+              </label>
+
+              <label class="flex flex-col gap-1 flex-1 min-w-[180px]">
+                <span class="text-xs text-gray-400">Notes</span>
+                <input type="text" name="notes"
+                      value="{{ row.item.notes|default:'' }}"
+                      placeholder="Add a note…"
+                      class="border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+              </label>
+
+              <div class="flex gap-2 pb-0.5">
+                <button type="submit"
+                        class="text-xs text-green-500 hover:text-green-900 px-3 py-1.5 rounded-md border border-white bg-white transition-colors">
+                  Save
+                </button>
+                <button type="button" onclick="cancelEdit('{{ row.item.id }}')"
+                        class="text-xs text-red-500 hover:text-red-700 px-3 py-1.5 rounded-md border border-white bg-white transition-colors">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+
+      {# ── TOTAL ROW ── #}
+      <tfoot>
+        <tr class="border-t-2 border-gray-200 bg-gray-50">
+          <td class="px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide" colspan="4">
+            Total Materials Cost
+          </td>
+          <td class="px-4 py-3 text-base font-bold text-gray-900">
+            {% if total_materials_cost %}€{{ total_materials_cost }}{% else %}—{% endif %}
+          </td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+    </table>
+    {% if manual_items %}
+    <div class="border-t border-gray-100">
+      <div class="px-5 py-3 border-b border-gray-100">
+        <p class="text-xs font-medium text-gray-500">Manually Added Materials</p>
+      </div>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-200 bg-gray-50">
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Product</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Qty Needed</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">In Stock</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Unit Price</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Total Price</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Notes</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for item in manual_items %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 font-medium text-gray-900">{{ item.product.name }}</td>
+            <td class="px-4 py-3 text-gray-900">{{ item.quantity }}</td>
+            <td class="px-4 py-3 text-gray-400">{{ item.product.quantity }}</td>
+            <td class="px-4 py-3 text-gray-500">
+              {% if item.product.price %}€{{ item.product.price }}{% else %}—{% endif %}
+            </td>
+            <td class="px-4 py-3 text-gray-700 font-medium">
+              {% if item.product.price %}€{{ item.quantity|floatformat:2 }}{% else %}—{% endif %}
+            </td>
+            <td class="px-4 py-3 text-gray-400">{{ item.notes|default:"—" }}</td>
+            <td class="px-4 py-3 text-right">
+              <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_manual_item">
+                <input type="hidden" name="manual_item_id" value="{{ item.id }}">
+                <button type="submit" class="text-xs text-red-500 hover:text-red-700">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <!-- Add Manual Material Form -->
+    <div class="border-t border-gray-100 px-5 py-4 bg-gray-50">
+      <button onclick="document.getElementById('add-manual-form').classList.toggle('hidden')"
+        class="text-xs text-orange-500 hover:text-orange-600 font-medium">
+        + Add Material Manually
+      </button>
+      <div id="add-manual-form" class="hidden mt-3">
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_manual_item">
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Product</label>
+              <select name="product_id">
+                {% for product in products %}
+                  <option value="{{ product.id }}">{{ product.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-gray-500 mb-1">Quantity</label>
+              <input type="number" name="manual_quantity" step="0.01" placeholder="0" required>
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs text-gray-500 mb-1">Notes</label>
+              <input type="text" name="manual_notes" placeholder="Optional notes">
+            </div>
+          </div>
+          <button type="submit"
+            class="text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+            Add
+          </button>
+        </form>
+      </div>
+    </div>
+    
+
+
+  </div>
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-6">
+
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+          <div>
+            <p class="text-sm font-medium text-gray-900">Site Photos</p>
+            <p class="text-xs text-gray-400 mt-0.5">{{ photos.count }} photo{{ photos.count|pluralize }}</p>
+          </div>
+          <button onclick="document.getElementById('photo-upload-form').classList.toggle('hidden')"
+            class="inline-flex items-center gap-1.5 text-xs bg-orange-50 hover:bg-orange-100 text-orange-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            Upload Photos
+          </button>
+        </div>
+
+        <!-- Upload Form -->
+        <div id="photo-upload-form" class="hidden px-5 py-4 border-b border-gray-100 bg-gray-50">
+          <form method="POST" action="{% url 'dashboard-job-photo-upload' job.id %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="block text-xs text-gray-500 mb-1">Caption (optional)</label>
+              <input type="text" name="caption" placeholder="e.g. Attic before installation">
+            </div>
+            <div class="mb-3">
+              <label class="block text-xs text-gray-500 mb-1">Photos</label>
+              <input type="file" name="images" multiple accept="image/*" capture="environment"
+                class="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-orange-50 file:text-orange-600 hover:file:bg-orange-100">
+              <p class="text-xs text-gray-400 mt-1">You can select multiple photos at once</p>
+            </div>
+            <button type="submit"
+              class="text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+              Upload
+            </button>
+          </form>
+        </div>
+
+        <!-- Photo Grid -->
+        {% if photos %}
+        <div class="p-5">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {% for photo in photos %}
+            <div class="relative rounded-lg overflow-hidden border border-gray-200">
+              <a href="{{ photo.image.url }}" target="_blank">
+                <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:'Site photo' }}"
+                  class="w-full h-32 object-cover hover:opacity-90 transition-opacity">
+              </a>
+              <div class="p-2">
+                <p class="text-xs text-gray-600 truncate">{{ photo.caption|default:"No caption" }}</p>
+                <p class="text-xs text-gray-400">{{ photo.uploaded_by.username }} — {{ photo.uploaded_at|date:"d/m/Y" }}</p>
+              </div>
+              <!-- Delete button always visible -->
+              <form method="POST" action="{% url 'dashboard-job-photo-delete' job.id photo.id %}"
+                onsubmit="return confirm('Delete this photo?')"
+                style="position:absolute; top:6px; right:6px;">
+                {% csrf_token %}
+                <button type="submit"
+                  style="background:#ef4444; color:white; border:none; border-radius:50%; width:24px; height:24px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center;">
+                  ✕
+                </button>
+              </form>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% else %}
+        <div class="px-5 py-8 text-center">
+          <p class="text-sm text-gray-400">No photos yet — upload some site photos</p>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- ═══ FINAL MATERIALS TABLE (only shown after finalise) ═══ -->
+      {% if calculation.status == 'finalised' or calculation.status == 'ordered' %}
+      <div class="border-t-2 border-gray-200">
+        <div class="flex items-center justify-between px-5 py-3 bg-green-50 border-b border-green-100">
+          <div>
+            <p class="text-xs font-semibold text-green-700 uppercase tracking-wide">Final Materials</p>
+            <p class="text-xs text-green-600 mt-0.5">Edit quantities and prices to reflect what was actually used</p>
+          </div>
+          <form method="POST" action="{% url 'final-calculate' job.id %}">
+            {% csrf_token %}
+            <button type="submit"
+              style="background-color: #74ff7b; color: #005f05;"
+              class="text-xs bg-green-500 hover:bg-green-600 text-white font-medium px-3 py-1.5 rounded-lg transition-colors">
+              Calculate Final Cost
+            </button>
+          </form>
+        </div>
+
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-200 bg-gray-50">
+              <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Product</th>
+              <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Qty Used</th>
+              <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">In Stock</th>
+              <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Unit Price</th>
+              <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Total Price</th>
+              <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Notes</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {% for item in final_items %}
+
+            {# ── READ ROW ── #}
+            <tr class="hover:bg-gray-50 group" id="fread-{{ item.id }}">
+              <td class="px-4 py-3 font-medium text-gray-900">{{ item.product.name }}</td>
+              <td class="px-4 py-3 text-gray-900">{{ item.quantity }}</td>
+              <td class="px-4 py-3 text-gray-400">{{ item.product.quantity }}</td>
+              <td class="px-4 py-3 text-gray-500">
+                {% if item.unit_price %}€{{ item.unit_price }}{% else %}—{% endif %}
+              </td>
+              <td class="px-4 py-3 text-gray-700 font-medium">
+                {% if item.line_total %}€{{ item.line_total }}{% else %}—{% endif %}
+              </td>
+              <td class="px-4 py-3 text-gray-400">{{ item.notes|default:"—" }}</td>
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex gap-1">
+                  <button onclick="enableFinalEdit('{{ item.id }}')"
+                    style="background-color: #3b82f6;"
+                    class="inline-flex items-center gap-1 text-xs text-white px-2 py-1 rounded transition-all hover:opacity-90">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                    </svg>
+                    Edit
+                  </button>
+                  <form method="POST" action="{% url 'final-item-delete' item.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="job_id" value="{{ job.id }}">
+                    <button type="submit"
+                      style="background-color: #ef4444;"
+                      class="inline-flex items-center gap-1 text-xs text-white px-2 py-1 rounded transition-all hover:opacity-90"
+                      onclick="return confirm('Remove this item?')">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                      </svg>
+                      Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+
+            {# ── EDIT ROW ── #}
+            <tr class="bg-blue-50 hidden" id="fedit-{{ item.id }}">
+              <td class="px-4 py-3" colspan="7">
+                <form method="POST" action="{% url 'final-item-update' item.id %}"
+                      class="flex flex-wrap items-end gap-3">
+                  {% csrf_token %}
+                  <input type="hidden" name="job_id" value="{{ job.id }}">
+
+                  <div class="flex flex-col gap-1">
+                    <span class="text-xs text-gray-400">Product</span>
+                    <span class="text-sm font-medium text-gray-700">{{ item.product.name }}</span>
+                  </div>
+
+                  <label class="flex flex-col gap-1">
+                    <span class="text-xs text-gray-400">Qty Used</span>
+                    <input type="number" name="quantity" step="0.001"
+                          value="{{ item.quantity }}"
+                          class="w-24 border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+                  </label>
+
+                  <label class="flex flex-col gap-1">
+                    <span class="text-xs text-gray-400">Unit Price (€)</span>
+                    <input type="number" name="unit_price" step="0.01"
+                          value="{{ item.unit_price|default:'' }}"
+                          class="w-28 border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+                  </label>
+
+                  <label class="flex flex-col gap-1 flex-1 min-w-[180px]">
+                    <span class="text-xs text-gray-400">Notes</span>
+                    <input type="text" name="notes"
+                          value="{{ item.notes|default:'' }}"
+                          placeholder="Add a note…"
+                          class="border border-gray-300 rounded-md px-2 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-300">
+                  </label>
+
+                  <div class="flex gap-2 pb-0.5">
+                    <button type="submit"
+                            class="text-xs text-green-600 font-medium px-3 py-1.5 rounded-md border border-gray-200 bg-white transition-colors hover:bg-green-50">
+                      Save
+                    </button>
+                    <button type="button" onclick="cancelFinalEdit('{{ item.id }}')"
+                            class="text-xs text-red-500 hover:text-red-700 px-3 py-1.5 rounded-md border border-gray-200 bg-white transition-colors">
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr class="border-t-2 border-green-200 bg-green-50">
+              <td class="px-4 py-3 text-xs font-semibold text-green-700 uppercase tracking-wide" colspan="4">
+                Final Materials Cost
+              </td>
+              <td class="px-4 py-3 text-base font-bold text-green-700">
+                {% if job.final_material_cost %}€{{ job.final_material_cost }}{% else %}—{% endif %}
+              </td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="border-t border-gray-100 px-5 py-4 bg-gray-50">
+          <button onclick="document.getElementById('add-final-form').classList.toggle('hidden')"
+            class="text-xs text-green-600 hover:text-green-700 font-medium">
+            + Add Material to Final List
+          </button>
+          <div id="add-final-form" class="hidden mt-3">
+            <form method="POST">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add_final_item">
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">Product</label>
+                  <select name="product_id">
+                    {% for product in products %}
+                      <option value="{{ product.id }}">{{ product.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">Quantity</label>
+                  <input type="number" name="final_quantity" step="0.01" placeholder="0" required>
+                </div>
+                <div>
+                  <label class="block text-xs text-gray-500 mb-1">Notes</label>
+                  <input type="text" name="final_notes" placeholder="Optional notes">
+                </div>
+              </div>
+              <button type="submit"
+                style="background-color: #16a34a; color: white;"
+                class="text-xs font-medium px-4 py-2 rounded-lg transition-colors hover:opacity-90">
+                Add
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+
+      <!-- ── Pricing ── -->
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-6">
+
+      <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200">
+        <p class="text-sm font-medium text-gray-900">Pricing</p>
+        <button onclick="document.getElementById('pricing-form').classList.toggle('hidden')"
+          class="text-xs bg-orange-50 hover:bg-orange-100 text-orange-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+          Calculate
+        </button>
+      </div>
+
+      <div id="pricing-form" class="hidden px-5 py-4 border-b border-gray-100 bg-gray-50">
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="calculate_prices">
+          <div class="flex items-center gap-3">
+            <p class="text-xs text-gray-500">Standard rate: <strong>€55/hr</strong></p>
+            <button type="submit"
+              class="text-xs bg-orange-500 hover:bg-orange-600 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+              Calculate
+            </button>
+          </div>
+          <p class="text-xs text-gray-400 mt-2">
+            Make sure products have prices set and the materials calculation is done first.
+          </p>
+        </form>
+      </div>
+
+      <!-- Pricing Summary -->
+      <div class="p-5">
+        <div class="grid grid-cols-2 gap-6">
+
+          <!-- Estimated -->
+          <div>
+            <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-3">Estimated</p>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-500">Materials</span>
+                <span class="text-sm font-medium text-gray-900">
+                  {% if job.estimated_material_cost %}
+                    €{{ job.estimated_material_cost }}
+                  {% else %}—{% endif %}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-500">
+                  Labour
+                  {% if job.man_hours_estimated %}
+                    ({{ job.man_hours_estimated }}h × €55)
+                  {% endif %}
+                </span>
+                <span class="text-sm font-medium text-gray-900">
+                  {% if job.estimated_labour_cost %}
+                    €{{ job.estimated_labour_cost }}
+                  {% else %}—{% endif %}
+                </span>
+              </div>
+              <div class="flex justify-between items-center border-t border-gray-100 pt-3">
+                <span class="text-xs font-medium text-gray-700">Total Estimated</span>
+                <span class="text-sm font-semibold text-gray-900">
+                  {% if job.estimated_material_cost and job.estimated_labour_cost %}
+                    €{{ job.estimated_material_cost|add:job.estimated_labour_cost }}
+                  {% else %}—{% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Final -->
+          <div>
+            <p class="text-xs font-medium text-green-500 uppercase tracking-wide mb-3">Final</p>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-500">Materials</span>
+                <span class="text-sm font-medium text-gray-900">
+                  {% if job.final_material_cost %}
+                    €{{ job.final_material_cost }}
+                  {% else %}—{% endif %}
+                </span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-500">
+                  Labour
+                  {% if job.man_hours_worked %}
+                    ({{ job.man_hours_worked }}h × €{{ job.hourly_rate|default:"?" }})
+                  {% endif %}
+                </span>
+                <span class="text-sm font-medium text-gray-900">
+                  {% if job.final_labour_cost %}
+                    €{{ job.final_labour_cost }}
+                  {% else %}—{% endif %}
+                </span>
+              </div>
+              <div class="flex justify-between items-center border-t border-gray-100 pt-3">
+                <span class="text-xs font-medium text-gray-700">Total Final</span>
+                <span class="text-sm font-semibold text-green-600">
+                  {% if job.final_material_cost and job.final_labour_cost %}
+                    €{{ job.final_material_cost|add:job.final_labour_cost }}
+                  {% else %}—{% endif %}
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+</div>
+
+
+<style>
+  input[type="text"], input[type="number"], input[type="email"],
+  input[type="date"], select, textarea {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.875rem;
+    color: #111827;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+  }
+</style>
+<style>
+  @media print {
+    /* Hide everything except print section */
+    body * { visibility: hidden; }
+    #print-section, #print-section * { visibility: visible; }
+    #print-section { position: absolute; left: 0; top: 0; width: 100%; }
+  }
+</style>
+
+<div id="print-section" class="hidden">
+  <div style="padding: 30px; font-family: sans-serif;">
+
+    <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+      <div>
+        <h1 style="font-size:20px; font-weight:600; margin:0;">Materials List</h1>
+        <p style="color:#666; margin:4px 0 0;">{{ job.customer_name }} — {{ job.address }}</p>
+        <p style="color:#666; margin:4px 0 0;">Work Order #{{ job.work_order_number|default:"—" }} | {{ job.date }}</p>
+      </div>
+      <div style="text-align:right;">
+        <p style="font-weight:600; margin:0;">Superior Insulations</p>
+        <p style="color:#666; font-size:13px; margin:4px 0 0;">Printed: {% now "d/m/Y" %}</p>
+      </div>
+    </div>
+
+    <!-- Work Items -->
+    {% if job_items %}
+    <h3 style="font-size:14px; font-weight:600; margin-bottom:8px; color:#f97316;">Work To Be Carried Out</h3>
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+      <thead>
+        <tr style="background:#f9fafb; border-bottom:2px solid #e5e7eb;">
+          <th style="text-align:left; padding:8px 12px;">Description</th>
+          <th style="text-align:left; padding:8px 12px;">Qty (m²)</th>
+          <th style="text-align:left; padding:8px 12px;">Size (mm)</th>
+          <th style="text-align:left; padding:8px 12px;">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in job_items %}
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:8px 12px;">{{ item.description }}</td>
+          <td style="padding:8px 12px;">{{ item.quantity|default:"—" }}</td>
+          <td style="padding:8px 12px;">{{ item.size|default:"—" }}</td>
+          <td style="padding:8px 12px;">{{ item.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
+    <!-- Calculated Materials -->
+    <h3 style="font-size:14px; font-weight:600; margin-bottom:8px; color:#f97316;">Calculated Materials</h3>
+    <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:13px;">
+      <thead>
+        <tr style="background:#f9fafb; border-bottom:2px solid #e5e7eb;">
+          <th style="text-align:left; padding:8px 12px;">Product</th>
+          <th style="text-align:left; padding:8px 12px;">Qty Needed</th>
+          <th style="text-align:left; padding:8px 12px;">In Stock</th>
+          <th style="text-align:left; padding:8px 12px;">Price(€)</th>
+          <th style="text-align:left; padding:8px 12px;">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in calc_items %}
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:8px 12px;">{{ item.product.name }}</td>
+          <td style="padding:8px 12px;">{{ item.calculated_quantity }}</td>
+          <td style="padding:8px 12px;">{{ item.product.quantity }}</td>
+          <td style="padding:8px 12px;">{{ item.product.price }}</td>
+          <td style="padding:8px 12px;">{{ item.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Manual Materials -->
+    {% if manual_items %}
+    <h3 style="font-size:14px; font-weight:600; margin-bottom:8px; color:#f97316;">Additional Materials</h3>
+    <table style="width:100%; border-collapse:collapse; margin-bottom:20px; font-size:13px;">
+      <thead>
+        <tr style="background:#f9fafb; border-bottom:2px solid #e5e7eb;">
+          <th style="text-align:left; padding:8px 12px;">Product</th>
+          <th style="text-align:left; padding:8px 12px;">Qty</th>
+          <th style="text-align:left; padding:8px 12px;">In Stock</th>
+          <th style="text-align:left; padding:8px 12px;">Price(€)</th>
+          <th style="text-align:left; padding:8px 12px;">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in manual_items %}
+        <tr style="border-bottom:1px solid #e5e7eb;">
+          <td style="padding:8px 12px;">{{ item.product.name }}</td>
+          <td style="padding:8px 12px;">{{ item.quantity }}</td>
+          <td style="padding:8px 12px;">{{ item.product.quantity }}</td>
+          <td style="padding:8px 12px;">{{ item.product.price }}</td>
+          <td style="padding:8px 12px;">{{ item.notes|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    <!-- Pre-Install Survey -->
+    {% if survey.completed %}
+    <div style="margin-top: 30px;">
+      <h3 style="font-size:14px; font-weight:600; margin-bottom:8px; color:#f97316;">Pre-Install Survey</h3>
+      <p style="font-size:12px; color:#666; margin-bottom:12px;">
+        Completed by {{ survey.surveyed_by.username }} on {{ survey.updated_at|date:"d/m/Y H:i" }}
+      </p>
+
+      <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:20px;">
+        <thead>
+          <tr style="background:#f9fafb; border-bottom:2px solid #e5e7eb;">
+            <th style="text-align:left; padding:8px 12px;">Section</th>
+            <th style="text-align:left; padding:8px 12px;">Item</th>
+            <th style="text-align:left; padding:8px 12px;">Result</th>
+            <th style="text-align:left; padding:8px 12px;">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px; font-weight:600;">Attic</td>
+            <td style="padding:8px 12px;">Access</td>
+            <td style="padding:8px 12px;">{{ survey.get_attic_access_display|default:"—" }}</td>
+            <td style="padding:8px 12px;">{{ survey.attic_access_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">Ventilation</td>
+            <td style="padding:8px 12px;">{{ survey.get_attic_ventilation_display|default:"—" }}</td>
+            <td style="padding:8px 12px;">{{ survey.attic_ventilation_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">Obstructions</td>
+            <td style="padding:8px 12px;">{% if survey.attic_obstructions %}Yes{% else %}No{% endif %}</td>
+            <td style="padding:8px 12px;">{{ survey.attic_obstructions_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">Existing Insulation</td>
+            <td style="padding:8px 12px;">{% if survey.existing_insulation %}Yes{% else %}No{% endif %}</td>
+            <td style="padding:8px 12px;">{{ survey.existing_insulation_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px; font-weight:600;">Walls</td>
+            <td style="padding:8px 12px;">Cavity Width</td>
+            <td style="padding:8px 12px;">{{ survey.cavity_width|default:"—" }}</td>
+            <td style="padding:8px 12px;">—</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">Wall Condition</td>
+            <td style="padding:8px 12px;">{{ survey.get_wall_condition_display|default:"—" }}</td>
+            <td style="padding:8px 12px;">{{ survey.wall_condition_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">Wall Type Confirmed</td>
+            <td style="padding:8px 12px;">{% if survey.wall_type_confirmed %}Yes{% else %}No{% endif %}</td>
+            <td style="padding:8px 12px;">{{ survey.wall_type_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px; font-weight:600;">General</td>
+            <td style="padding:8px 12px;">Scaffolding Required</td>
+            <td style="padding:8px 12px;">{% if survey.scaffolding_required %}Yes{% else %}No{% endif %}</td>
+            <td style="padding:8px 12px;">{{ survey.scaffolding_notes|default:"—" }}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">Parking / Access</td>
+            <td style="padding:8px 12px;">{{ survey.get_parking_access_display|default:"—" }}</td>
+            <td style="padding:8px 12px;">{{ survey.parking_notes|default:"—" }}</td>
+          </tr>
+          {% if survey.survey_notes %}
+          <tr style="border-bottom:1px solid #e5e7eb;">
+            <td style="padding:8px 12px;"></td>
+            <td style="padding:8px 12px;">General Notes</td>
+            <td colspan="2" style="padding:8px 12px;">{{ survey.survey_notes }}</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+
+  </div>
+</div> 
+
+<script>
+  function printMaterials() {
+    document.getElementById('print-section').classList.remove('hidden');
+    window.print();
+    document.getElementById('print-section').classList.add('hidden');
+  }
+
+  function enableEdit(itemId) {
+    document.getElementById('read-' + itemId).classList.add('hidden');
+    document.getElementById('edit-' + itemId).classList.remove('hidden');
+  }
+
+  function cancelEdit(itemId) {
+    document.getElementById('edit-' + itemId).classList.add('hidden');
+    document.getElementById('read-' + itemId).classList.remove('hidden');
+  }
+
+  function enableFinalEdit(itemId) {
+  document.getElementById('fread-' + itemId).classList.add('hidden');
+  document.getElementById('fedit-' + itemId).classList.remove('hidden');
+  }
+
+  function cancelFinalEdit(itemId) {
+    document.getElementById('fedit-' + itemId).classList.add('hidden');
+    document.getElementById('fread-' + itemId).classList.remove('hidden');
+  }
+</script>
+
+
+{% endblock %}

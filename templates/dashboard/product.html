@@ -1,0 +1,129 @@
+{% extends 'partials/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Products{% endblock %}
+{% block page_title %}Products{% endblock %}
+
+{% block content %}
+<div class="flex gap-6">
+
+  <!-- ── Left: Add Product Form ── -->
+  <div class="w-80 shrink-0">
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <p class="text-sm font-medium text-gray-900 mb-4">Add Product</p>
+
+      <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-4">
+            <label class="block text-xs text-gray-500 mb-1">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+
+        <button type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors mb-3">
+          Add Product
+        </button>
+
+        <a href="{% url 'dashboard-product-upload' %}"
+          class="block w-full text-center bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 px-4 rounded-lg border border-gray-200 transition-colors">
+          Upload CSV
+        </a>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Right: Products Table ── -->
+  <div class="flex-1">
+    <div class="mb-4">
+      <input type="text" id="productSearch" placeholder="Search products..."
+        class="w-full border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-900 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100">
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-200 bg-gray-50">
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Name</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Category</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Quantity</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Price (€)</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for item in items %}
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-4 py-3 font-medium text-gray-900">{{ item.name }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ item.category }}</td>
+            <td class="px-4 py-3">
+              <span class="{% if item.quantity < 10 %}text-red-500 font-medium{% else %}text-gray-900{% endif %}">
+                {{ item.quantity }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-gray-500">
+              {% if item.price %}€{{ item.price }}{% else %}—{% endif %}
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <a href="{% url 'dashboard-product-update' item.id %}"
+                  class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+                  Edit
+                </a>
+                <a href="{% url 'dashboard-product-delete' item.id %}"
+                  class="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+                  Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center text-gray-400 text-sm">
+              No products yet — add one using the form
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Fix crispy forms input styling -->
+<style>
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.875rem;
+    color: #111827;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  }
+</style>
+<script>
+  document.getElementById('productSearch').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+
+    rows.forEach(row => {
+      const name = row.querySelector('td:first-child')?.textContent.toLowerCase() || '';
+      const category = row.querySelector('td:nth-child(2)')?.textContent.toLowerCase() || '';
+      
+      if (name.includes(search) || category.includes(search)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+</script>
+
+
+{% endblock %}

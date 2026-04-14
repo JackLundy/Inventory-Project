@@ -1,0 +1,107 @@
+body {
+    background: rgb(230, 227, 227);
+}
+
+.my-card:hover {
+    transform: scale(1.1);
+    transition: 0.2s ease-in-out;
+}
+
+/* ── Dark Mode Body ── */
+body.dark-mode {
+    background-color: #111827;
+    color: #f9fafb;
+}
+
+/* ── Navbar ── */
+.dark-mode .navbar {
+    background-color: #1f2937 !important;
+}
+
+.dark-mode .navbar-brand,
+.dark-mode .nav-link,
+.dark-mode .btn-link {
+    color: #f9fafb !important;
+}
+
+/* ── Cards ── */
+.dark-mode .card {
+    background-color: #1f2937;
+    border-color: #374151;
+    color: #f9fafb;
+}
+
+.dark-mode .card-header {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #f9fafb;
+}
+
+/* ── Tables ── */
+.dark-mode .table {
+    color: #f9fafb;
+}
+
+.dark-mode .table td,
+.dark-mode .table th {
+    border-color: #374151;
+}
+
+.dark-mode .table thead th {
+    background-color: #1f2937;
+    border-color: #374151;
+}
+
+.dark-mode .table-striped tbody tr:nth-of-type(odd) {
+    background-color: #1f2937;
+}
+
+.dark-mode .table-striped tbody tr:nth-of-type(even) {
+    background-color: #111827;
+}
+
+/* ── Forms ── */
+.dark-mode .form-control {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #f9fafb;
+}
+
+.dark-mode .form-control:focus {
+    background-color: #374151;
+    border-color: #6366f1;
+    color: #f9fafb;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+/* ── Buttons ── */
+.dark-mode .btn-primary {
+    background-color: #4f46e5;
+    border-color: #4f46e5;
+}
+
+.dark-mode .btn-secondary {
+    background-color: #374151;
+    border-color: #4b5563;
+}
+
+/* ── Links ── */
+.dark-mode a {
+    color: #93c5fd;
+}
+
+/* ── Dark mode toggle button ── */
+#dark-mode-toggle {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    margin-right: 10px;
+    font-size: 16px;
+}
+
+#dark-mode-toggle:hover {
+    background-color: rgba(255,255,255,0.1);
+}

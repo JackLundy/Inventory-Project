@@ -1,0 +1,57 @@
+{% extends 'partials/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Product{% endblock %}
+{% block page_title %}Edit Product{% endblock %}
+
+{% block content %}
+<div class="max-w-md">
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+
+    <div class="px-6 py-4 border-b border-gray-200">
+      <p class="text-sm font-medium text-gray-900">Edit Item</p>
+    </div>
+
+    <div class="p-6">
+      <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="mb-4">
+            <label class="block text-xs text-gray-500 mb-1">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+
+        <div class="flex items-center gap-3 mt-6">
+          <a href="{% url 'dashboard-product' %}"
+            class="text-sm bg-gray-50 hover:bg-gray-100 text-gray-700 font-medium px-4 py-2 rounded-lg border border-gray-200 transition-colors">
+            Cancel
+          </a>
+          <button type="submit"
+            class="text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg transition-colors">
+            Update
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.875rem;
+    color: #111827;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  }
+</style>
+
+{% endblock %}

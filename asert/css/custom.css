@@ -1,0 +1,16 @@
+/* Border around each inline row */
+.dynamic-jobmaterialratio_set,
+.inline-related {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background-color: #fff;
+}
+
+/* Header row inside inline */
+.inline-related h3 {
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}

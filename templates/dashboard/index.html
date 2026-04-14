@@ -1,0 +1,139 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+{% if user.is_authenticated and user.is_staff and user.is_superuser %}
+
+<!-- ── Stats Cards ── -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Products</p>
+    <p class="text-2xl font-semibold text-gray-900">{{ product_count }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Jobs In Progress</p>
+    <p class="text-2xl font-semibold text-orange-500">{{ in_progress_count }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Completed Jobs</p>
+    <p class="text-2xl font-semibold text-green-500">{{ completed_count }}</p>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Low Stock</p>
+    <p class="text-2xl font-semibold {% if low_stock_count > 0 %}text-red-500{% else %}text-gray-900{% endif %}">
+      {{ low_stock_count }}
+    </p>
+  </div>
+
+</div>
+
+<!-- ── Charts + Low Stock ── -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+  <!-- Recent Jobs -->
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="px-5 py-4 border-b border-gray-200">
+      <p class="text-sm font-medium text-gray-700">Recent Jobs</p>
+      <p class="text-xs text-gray-400 mt-0.5">Last 5 added</p>
+    </div>
+    <div class="divide-y divide-gray-100">
+      {% for job in recent_jobs %}
+      <a href="{% url 'dashboard-job-detail' job.id %}"
+        class="flex items-center justify-between px-5 py-3 hover:bg-gray-50 transition-colors block">
+        <div>
+          <p class="text-sm font-medium text-gray-900">{{ job.customer_name }}</p>
+          <p class="text-xs text-gray-400">{{ job.address }}</p>
+        </div>
+        {% if job.status == 'in_progress' %}
+          <span class="text-xs bg-orange-50 text-orange-600 font-medium px-2.5 py-1 rounded-full">In Progress</span>
+        {% elif job.status == 'completed' %}
+          <span class="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Completed</span>
+        {% endif %}
+      </a>
+      {% empty %}
+      <div class="px-5 py-6 text-center">
+        <p class="text-sm text-gray-400">No jobs yet</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Top 10 Lowest Stock Bar Chart -->
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-sm font-medium text-gray-700 mb-4">Top 10 Lowest Stock</p>
+    <canvas id="myChart" height="250"></canvas>
+  </div>
+
+  <!-- Low Stock Items -->
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="px-5 py-4 border-b border-gray-200">
+      <p class="text-sm font-medium text-gray-700">Low Stock Items</p>
+      <p class="text-xs text-gray-400 mt-0.5">Products below 10 units</p>
+    </div>
+    <div class="divide-y divide-gray-100">
+      {% for item in low_stock_items %}
+      <div class="flex items-center justify-between px-5 py-3">
+        <div>
+          <p class="text-sm font-medium text-gray-900">{{ item.name }}</p>
+          <p class="text-xs text-gray-400">{{ item.category }}</p>
+        </div>
+        <span class="text-sm font-semibold text-red-500">{{ item.quantity }}</span>
+      </div>
+      {% empty %}
+      <div class="px-5 py-6 text-center">
+        <p class="text-sm text-green-500 font-medium">All stock levels are good</p>
+        <p class="text-xs text-gray-400 mt-1">No items below 10 units</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+
+
+{% else %}
+  {% include 'dashboard/staff_index.html' %}
+{% endif %}
+
+<script>
+  var ctx2 = document.getElementById('myChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: [{% for product in top_10_low_stock %}'{{ product.name }}',{% endfor %}],
+      datasets: [{
+        label: 'Stock Quantity',
+        data: [{% for product in top_10_low_stock %}{{ product.quantity }},{% endfor %}],
+        backgroundColor: [
+          'rgba(249, 115, 22, 0.8)',
+          'rgba(99, 102, 241, 0.8)',
+          'rgba(34, 197, 94, 0.8)',
+          'rgba(239, 68, 68, 0.8)',
+          'rgba(59, 130, 246, 0.8)',
+          'rgba(168, 85, 247, 0.8)',
+          'rgba(20, 184, 166, 0.8)',
+          'rgba(245, 158, 11, 0.8)',
+          'rgba(236, 72, 153, 0.8)',
+          'rgba(16, 185, 129, 0.8)',
+        ],
+        borderWidth: 0,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        yAxes: [{ ticks: { beginAtZero: true } }]
+      },
+      legend: { display: false }
+    }
+  });
+</script>
+
+{% endblock %}

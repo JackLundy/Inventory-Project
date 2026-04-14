@@ -1,0 +1,90 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Recent Entries{% endblock %}
+{% block page_title %}Recent Entries{% endblock %}
+
+{% block content %}
+
+<div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-gray-200 bg-gray-50">
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Date</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Start</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">End</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Hours</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Locations & Work</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Notes</th>
+        <th class="text-left px-4 py-3 text-xs font-medium text-gray-500">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      {% for entry in entries %}
+      <tr class="hover:bg-gray-50 transition-colors {% if entry.is_locked %}opacity-60{% endif %}">
+        <td class="px-4 py-3 font-medium text-gray-900">{{ entry.date }}</td>
+        <td class="px-4 py-3 text-gray-500 font-mono text-xs">{{ entry.start_time|default:"—" }}</td>
+        <td class="px-4 py-3 text-gray-500 font-mono text-xs">{{ entry.end_time|default:"—" }}</td>
+        <td class="px-4 py-3">
+          <span class="text-xs bg-orange-50 text-orange-600 font-semibold px-2.5 py-1 rounded-full">
+            {{ entry.hours_worked }}h
+          </span>
+        </td>
+        <td class="px-4 py-3">
+          {% for block in entry.location_blocks.all %}
+            <div class="mb-1 px-2 py-1.5 bg-orange-50 border border-orange-100 rounded-lg text-xs">
+              <p class="font-medium text-orange-700">
+                {% if block.job %}
+                  {{ block.job.customer_name }} — {{ block.job.address }}
+                {% else %}
+                  No job linked
+                {% endif %}
+              </p>
+              {% for wh in block.work_hours.all %}
+                <p class="text-gray-500 pl-2">{{ wh.work_type.name }}: {{ wh.hours }}h</p>
+              {% endfor %}
+            </div>
+          {% empty %}
+            <span class="text-gray-400">—</span>
+          {% endfor %}
+        </td>
+        <td class="px-4 py-3 text-gray-500 text-xs">{{ entry.notes|default:"—" }}</td>
+        <td class="px-4 py-3">
+          {% if entry.is_locked %}
+            <span class="text-xs text-gray-400">Locked</span>
+          {% else %}
+            <div class="flex items-center gap-2">
+              <a href="{% url 'update-entry' entry.id %}"
+                class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+                Edit
+              </a>
+              <form method="POST" action="{% url 'delete-entry' entry.id %}"
+                onsubmit="return confirm('Delete this entry?')">
+                {% csrf_token %}
+                <button type="submit"
+                  class="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+                  Delete
+                </button>
+              </form>
+            </div>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" class="px-4 py-8 text-center text-gray-400 text-sm">
+          No entries yet — submit your first timesheet
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4">
+  <a href="{% url 'timesheet-index' %}"
+    class="inline-flex items-center gap-2 text-sm bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+    ← Back to Timesheet
+  </a>
+</div>
+
+{% endblock %}

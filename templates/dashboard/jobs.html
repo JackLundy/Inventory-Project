@@ -1,0 +1,240 @@
+{% extends 'partials/base.html' %}
+
+{% block title %}Jobs{% endblock %}
+{% block page_title %}Jobs{% endblock %}
+
+{% block content %}
+
+<!-- ── Stats Cards ── -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Confirmed</p>
+    <p class="text-2xl font-semibold text-blue-500">{{ confirmed_count }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">In Progress</p>
+    <p class="text-2xl font-semibold text-orange-500">{{ in_progress_count }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Snag Stage</p>
+    <p class="text-2xl font-semibold text-yellow-500">{{ snag_count }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-gray-200 p-5">
+    <p class="text-xs text-gray-500 mb-1">Completed</p>
+    <p class="text-2xl font-semibold text-green-500">{{ completed_count }}</p>
+  </div>
+</div>
+
+<div class="flex gap-6">
+
+  <!-- ── Left: Add Job Form ── -->
+  <div class="w-80 shrink-0">
+    <div class="bg-white rounded-xl border border-gray-200 p-5">
+      <p class="text-sm font-medium text-gray-900 mb-4">Add Job</p>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-2">Customer Info</p>
+        {% for field in form %}
+          {% if field.name in 'customer_name,address,eircode,phone,email' %}
+            <div class="mb-3">
+              <label class="block text-xs text-gray-500 mb-1">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-2 mt-4">Job Details</p>
+        {% for field in form %}
+          {% if field.name in 'work_order_number,quote_number,house_type,house_style,wall_finish,date,deposit_received,status' %}
+            <div class="mb-3">
+              <label class="block text-xs text-gray-500 mb-1">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-2 mt-4">Hours & Notes</p>
+        {% for field in form %}
+          {% if field.name in 'man_hours_estimated,man_hours_worked,notes' %}
+            <div class="mb-3">
+              <label class="block text-xs text-gray-500 mb-1">{{ field.label }}</label>
+              {{ field }}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <button type="submit"
+          class="w-full bg-orange-500 hover:bg-orange-600 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors mt-4">
+          Add Job
+        </button>
+      </form>
+
+      <!-- CRM Sync -->
+      <div class="border-t border-gray-100 pt-4 mt-4">
+        <p class="text-xs text-gray-500 mb-2">CRM Integration</p>
+        <form method="POST" action="{% url 'dashboard-job-sync' %}">
+          {% csrf_token %}
+          <button type="submit"
+            class="w-full bg-white hover:bg-gray-50 text-gray-700 text-sm font-medium py-2 px-4 rounded-lg border border-gray-200 transition-colors flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            Sync from CRM
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Right: Jobs Table ── -->
+  <div class="flex-1">
+
+    <!-- Search -->
+    <div class="mb-4">
+      <input type="text" id="jobSearch" placeholder="Search jobs..."
+        class="w-full border border-gray-200 rounded-lg px-4 py-2 text-sm text-gray-900 outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100">
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-50 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-orange-500 bg-orange-500">
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Work Order #</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Customer</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Address</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Eircode</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Date</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Status</th>
+            <th class="text-left px-4 py-3 text-xs font-medium text-white">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for job in jobs %}
+          <tr class="hover:bg-gray-50 transition-colors cursor-pointer", onclick="window.location='{% url 'dashboard-job-detail' job.id %}'">
+            <td class="px-4 py-3 font-medium text-gray-900">{{ job.work_order_number|default:"—" }}</td>
+            <td class="px-4 py-3 font-medium text-gray-900">{{ job.customer_name }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ job.address }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ job.eircode|default:"—" }}</td>
+            <td class="px-4 py-3 text-gray-500">{{ job.date }}</td>
+            <td class="px-4 py-3">
+              {% if job.status == 'in_progress' %}
+                <span class="text-xs bg-orange-50 text-orange-600 font-medium px-2.5 py-1 rounded-full">In Progress</span>
+              {% elif job.status == 'confirmed' %}
+                <span class="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Confirmed</span>
+              {% elif job.status == 'snag' %}
+                <span class="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Snag Stage</span>
+              {% elif job.status == 'completed' %}
+                <span class="text-xs bg-green-50 text-green-600 font-medium px-2.5 py-1 rounded-full">Completed</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-2">
+                <a href="{% url 'dashboard-job-update' job.id %}"
+                  class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+                  Edit
+                </a>
+                <a href="{% url 'dashboard-job-delete' job.id %}"
+                  class="text-xs bg-red-50 hover:bg-red-100 text-red-600 font-medium px-3 py-1.5 rounded-lg transition-colors">
+                  Delete
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Expandable job details row -->
+          <tr id="details-{{ job.id }}" class="hidden bg-gray-50">
+            <td colspan="7" class="px-6 py-4">
+              <div class="grid grid-cols-3 gap-6 text-sm">
+
+                <div>
+                  <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-2">Customer Info</p>
+                  <p class="text-xs text-gray-500">Phone</p>
+                  <p class="text-sm text-gray-900 mb-2">{{ job.phone|default:"—" }}</p>
+                  <p class="text-xs text-gray-500">Email</p>
+                  <p class="text-sm text-gray-900 mb-2">{{ job.email|default:"—" }}</p>
+                  <p class="text-xs text-gray-500">Quote #</p> 
+                  <p class="text-sm text-gray-900">{{ job.quote_number|default:"—" }}</p>
+                </div>
+
+                <div>
+                  <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-2">Property Info</p>
+                  <p class="text-xs text-gray-500">House Type</p>
+                  <p class="text-sm text-gray-900 mb-2">{{ job.house_type|default:"—" }}</p>
+                  <p class="text-xs text-gray-500">House Style</p>
+                  <p class="text-sm text-gray-900 mb-2">{{ job.house_style|default:"—" }}</p>
+                  <p class="text-xs text-gray-500">Wall Finish</p>
+                  <p class="text-sm text-gray-900">{{ job.wall_finish|default:"—" }}</p>
+                </div>
+
+                <div>
+                  <p class="text-xs font-medium text-orange-500 uppercase tracking-wide mb-2">Hours & Notes</p>
+                  <p class="text-xs text-gray-500">Estimated Hours</p>
+                  <p class="text-sm text-gray-900 mb-2">{{ job.man_hours_estimated|default:"—" }}</p>
+                  <p class="text-xs text-gray-500">Hours Worked</p>
+                  <p class="text-sm text-gray-900 mb-2">{{ job.man_hours_worked|default:"—" }}</p>
+                  <p class="text-xs text-gray-500">Notes</p>
+                  <p class="text-sm text-gray-900">{{ job.notes|default:"—" }}</p>
+                </div>
+
+              </div>
+            </td>
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center text-gray-400 text-sm">
+              No jobs yet — add one using the form or sync from your CRM
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  input[type="text"], input[type="date"], input[type="email"],
+  input[type="number"], select, textarea {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    font-size: 0.875rem;
+    color: #111827;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.15);
+  }
+</style>
+
+<script>
+  function toggleJobDetails(id) {
+    const row = document.getElementById(id);
+    row.classList.toggle('hidden');
+  }
+
+  document.getElementById('jobSearch').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr:not([id^="details"])');
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      const detailsId = row.getAttribute('onclick')?.match(/details-\d+/)?.[0];
+      const detailsRow = detailsId ? document.getElementById(detailsId) : null;
+      if (text.includes(search)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+        if (detailsRow) detailsRow.classList.add('hidden');
+      }
+    });
+  });
+</script>
+
+{% endblock %}

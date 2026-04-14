@@ -1,0 +1,19 @@
+/* Add border to all inline input fields */
+.field-tabular input,
+.field-tabular select,
+.field-tabular textarea {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 6px 10px;
+    width: 100%;
+}
+
+/* Highlight on focus */
+.field-tabular input:focus,
+.field-tabular select:focus,
+.field-tabular textarea:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
